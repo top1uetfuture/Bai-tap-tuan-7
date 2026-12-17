@@ -1,0 +1,83 @@
+﻿========================================================================
+HOAT DONG BUOI 8: PHAN LOAI HOA IRIS BANG SCIKIT-LEARN
+Sinh vien: Le Hai Phong | MSV: 26022969 | Lop: AI4
+========================================================================
+
+Tong so mau: 150 | Train: 105 | Test: 45
+Dac trung  : dai_dai, rong_dai, dai_canh, rong_canh
+
+1. BANG SO SANH DO CHINH XAC VA THOI GIAN HUAN LUYEN
+----------------------------------------------------------------------------------
+Mo hinh                        Train    Test        CV 5-fold  Thoi gian  Tham so
+----------------------------------------------------------------------------------
+k-NN (k=5, khong chuan hoa)    0.971   0.978   0.973 +/-0.025      1.0ms  0 (luu 105 mau)
+k-NN (k=5, co chuan hoa)       0.981   0.911   0.960 +/-0.025      2.6ms  0 (luu 105 mau)
+MLP (16, 8) + chuan hoa        0.990   0.956   0.967 +/-0.030    383.9ms  243 trong so
+Cay quyet dinh (depth=3)       0.981   0.933   0.960 +/-0.025      1.2ms  9 nut
+
+2. MA TRAN NHAM LAN & BAO CAO PHAN LOAI TREN TAP TEST
+----------------------------------------------------------------------------------
+
+>>> k-NN (k=5, khong chuan hoa) | Test accuracy = 0.978
+            setosa  versicolor  virginica
+setosa          15           0          0
+versicolor       0          15          0
+virginica        0           1         14
+  Mau sai: [4.9 2.5 4.5 1.7] | That = virginica | Du doan = versicolor
+
+>>> k-NN (k=5, co chuan hoa) | Test accuracy = 0.911
+            setosa  versicolor  virginica
+setosa          15           0          0
+versicolor       0          15          0
+virginica        0           4         11
+  Mau sai: [6.3 2.8 5.1 1.5] | That = virginica | Du doan = versicolor
+  Mau sai: [6.  3.  4.8 1.8] | That = virginica | Du doan = versicolor
+  Mau sai: [6.1 2.6 5.6 1.4] | That = virginica | Du doan = versicolor
+  Mau sai: [4.9 2.5 4.5 1.7] | That = virginica | Du doan = versicolor
+
+>>> MLP (16, 8) + chuan hoa | Test accuracy = 0.956
+            setosa  versicolor  virginica
+setosa          15           0          0
+versicolor       0          15          0
+virginica        0           2         13
+  Mau sai: [6.3 2.8 5.1 1.5] | That = virginica | Du doan = versicolor
+  Mau sai: [4.9 2.5 4.5 1.7] | That = virginica | Du doan = versicolor
+
+Bao cao chi tiet (Precision / Recall / F1) cua MLP (16, 8):
+              precision    recall  f1-score   support
+
+      setosa      1.000     1.000     1.000        15
+  versicolor      0.882     1.000     0.938        15
+   virginica      1.000     0.867     0.929        15
+
+    accuracy                          0.956        45
+   macro avg      0.961     0.956     0.955        45
+weighted avg      0.961     0.956     0.955        45
+
+3. KHAO SAT ANH HUONG CUA k TRONG k-NN (CO CHUAN HOA)
+----------------------------------------------------------------------------------
+  k =  1 | Train = 1.000 | Test = 0.933
+  k =  3 | Train = 0.971 | Test = 0.911
+  k =  5 | Train = 0.981 | Test = 0.911
+  k =  7 | Train = 0.981 | Test = 0.933
+  k =  9 | Train = 0.971 | Test = 0.956
+  k = 11 | Train = 0.971 | Test = 0.956
+  k = 15 | Train = 0.981 | Test = 0.933
+  k = 25 | Train = 0.914 | Test = 0.889
+
+4. LUAT NEU-THI HOC DUOC TU CAY QUYET DINH (DOI CHIEU HE CHUYEN GIA)
+----------------------------------------------------------------------------------
+|--- rong_canh <= 0.70
+|   |--- class: 0
+|--- rong_canh >  0.70
+|   |--- rong_canh <= 1.55
+|   |   |--- dai_canh <= 4.95
+|   |   |   |--- class: 1
+|   |   |--- dai_canh >  4.95
+|   |   |   |--- class: 2
+|   |--- rong_canh >  1.55
+|   |   |--- dai_canh <= 4.85
+|   |   |   |--- class: 1
+|   |   |--- dai_canh >  4.85
+|   |   |   |--- class: 2
+
